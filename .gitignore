@@ -44,3 +44,5 @@ requirements.txt
 results_rc1.67/
 results*/**/*.npz
 build/
+# Figures from running sprott_solver.py / lle_solver.py directly
+figures/
