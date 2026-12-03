@@ -1,7 +1,7 @@
 """
 Full headless run of the thesis pipeline plus bifurcation analysis.
 
-    python run_all.py [--quick] [--x64] [--out results]
+    python run_all.py [--quick] [--out results]
 
 Stages (each writes PNG + NPZ to the output dir and a line to timings.json):
 
@@ -14,7 +14,9 @@ Stages (each writes PNG + NPZ to the output dir and a line to timings.json):
   7. thesis_grid    the 2004 protocol verbatim: 7 R x 5120 omega x 2^15 steps
 
 --quick shrinks every sweep ~4x for a smoke test.
---x64 enables float64 in JAX (default float32).
+Always float64. On the lle_omega sweep float32 moved the largest exponent by up
+to 0.059 and flipped its sign at 2 of 200 points (docs/thinkpad-test-run.md,
+"float32 vs float64").
 """
 
 import argparse
@@ -32,7 +34,6 @@ import numpy as np  # noqa: E402
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--quick", action="store_true")
-ap.add_argument("--x64", action="store_true")
 ap.add_argument("--out", default="results")
 ap.add_argument("--stages", default="all", help="comma list, e.g. lle_omega,bif_omega")
 ap.add_argument("--rc", type=float, default=1.0 / 0.6, help="R_c; 1/0.6 is Sprott A=0.6 and what the 2004 code used, 1.67 is the rounded value in the thesis text")
@@ -40,8 +41,8 @@ args = ap.parse_args()
 
 import jax  # noqa: E402
 
-if args.x64:
-    jax.config.update("jax_enable_x64", True)
+# sprott_solver enables this too, but only once imported; set it before any array exists
+jax.config.update("jax_enable_x64", True)
 import jax.numpy as jnp  # noqa: E402
 
 from bifurcation import (  # noqa: E402
@@ -65,7 +66,7 @@ timings = {
     "python": sys.version.split()[0],
     "jax": jax.__version__,
     "devices": [str(d) for d in jax.devices()],
-    "x64": args.x64,
+    "x64": bool(jax.config.jax_enable_x64),
     "quick": args.quick,
     "R_c": R_C,
     "stages": {},

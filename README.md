@@ -66,9 +66,11 @@ wsl -d Ubuntu -- bash -c 'cd /mnt/c/path/to/repo && ~/.venvs/sprott/bin/python r
 python run_all.py            # everything, results/
 python run_all.py --quick    # ~4x smaller sweeps, smoke test
 python run_all.py --stages lle_omega,bif_omega
-python run_all.py --x64      # float64
 python verify.py             # numerical checks, ~12 min
 ```
+
+Everything runs in float64. `sprott_solver` turns it on at import, because float32 changes the
+sign of the largest exponent at some parameters (see `docs/thinkpad-test-run.md`).
 
 Stages:
 
